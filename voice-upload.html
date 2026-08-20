@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Message Upload — Huon Gulf Campaign</title>
+<style>
+  :root {
+    --deep-gulf: #0A2F35;
+    --sunrise: #E8A33D;
+    --clay: #C1440E;
+    --sand: #F3ECDD;
+    --reef-teal: #0F5C56;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: 'Work Sans', Arial, sans-serif; background: var(--deep-gulf); color: var(--sand);
+    padding: 24px;
+  }
+  .card {
+    background: #0F3A40; border: 1px solid rgba(243,236,221,0.15); border-radius: 6px;
+    padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  h1 { font-size: 1.3rem; margin: 0 0 6px; }
+  p.sub { color: rgba(243,236,221,0.7); font-size: 0.9rem; margin: 0 0 24px; }
+  label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 8px; }
+  input[type="password"], input[type="text"], input[type="file"] {
+    width: 100%; padding: 12px; border-radius: 4px; border: 1px solid rgba(243,236,221,0.3);
+    background: rgba(243,236,221,0.06); color: var(--sand); font-size: 1rem;
+  }
+  input::placeholder { color: rgba(243,236,221,0.4); }
+  button {
+    margin-top: 16px; width: 100%; padding: 13px; border: none; border-radius: 4px;
+    background: var(--clay); color: var(--sand); font-weight: 700; font-size: 0.95rem; cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error {
+    color: #ffb3a0; background: rgba(193,68,14,0.18); border: 1px solid rgba(193,68,14,0.4);
+    padding: 10px 12px; border-radius: 4px; font-size: 0.85rem; margin-top: 14px; display: none;
+  }
+  .error.show { display: block; }
+  .success {
+    color: #b6e6c9; background: rgba(15,92,86,0.25); border: 1px solid rgba(15,92,86,0.5);
+    padding: 10px 12px; border-radius: 4px; font-size: 0.85rem; margin-top: 14px; display: none;
+  }
+  .success.show { display: block; }
+  #uploadSection { display: none; }
+  .field { margin-bottom: 16px; }
+  .hint { font-size: 0.78rem; color: rgba(243,236,221,0.55); margin-top: 6px; }
+  .lock-note { font-size: 0.72rem; color: rgba(243,236,221,0.45); margin-top: 22px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- ===== Passkey gate ===== -->
+  <div id="authSection">
+    <h1>Voice Message Upload</h1>
+    <p class="sub">Enter the access code to submit a voice message for the Huon Gulf campaign.</p>
+    <label for="passkey">Access code</label>
+    <input type="password" id="passkey" placeholder="Enter code" autocomplete="off" inputmode="numeric">
+    <button type="button" id="unlockBtn">Unlock</button>
+    <div class="error" id="authError">Incorrect code. Please try again.</div>
+    <p class="lock-note">Note: this code is a light spam deterrent only, not real security — do not use it to gate sensitive or private material.</p>
+  </div>
+
+  <!-- ===== Upload form (hidden until unlocked) ===== -->
+  <div id="uploadSection">
+    <h1>Submit Your Voice Message</h1>
+    <p class="sub">Share a short voice message with the campaign — feedback, a question, or a story from your community.</p>
+
+    <div class="field">
+      <label for="uName">Name</label>
+      <input type="text" id="uName" placeholder="Your name">
+    </div>
+
+    <div class="field">
+      <label for="uVillage">Village / Ward</label>
+      <input type="text" id="uVillage" placeholder="e.g. Salamaua, Wagang, Bukawa">
+    </div>
+
+    <div class="field">
+      <label for="uFile">Voice recording</label>
+      <input type="file" id="uFile" accept="audio/*">
+      <p class="hint">Accepted: mp3, wav, m4a, ogg — up to your browser/host's normal upload limit.</p>
+    </div>
+
+    <button type="button" id="submitBtn">Submit voice message</button>
+    <div class="success" id="uploadSuccess">Thank you — your voice message was received.</div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  const ACCESS_CODE = '777';
+
+  const authSection = document.getElementById('authSection');
+  const uploadSection = document.getElementById('uploadSection');
+  const passkeyInput = document.getElementById('passkey');
+  const unlockBtn = document.getElementById('unlockBtn');
+  const authError = document.getElementById('authError');
+
+  function tryUnlock() {
+    if (passkeyInput.value.trim() === ACCESS_CODE) {
+      authSection.style.display = 'none';
+      uploadSection.style.display = 'block';
+    } else {
+      authError.classList.add('show');
+      passkeyInput.value = '';
+      passkeyInput.focus();
+    }
+  }
+
+  unlockBtn.addEventListener('click', tryUnlock);
+  passkeyInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlock();
+    authError.classList.remove('show');
+  });
+
+  // Upload handling.
+  // NOTE: this demo confirms receipt in the browser only. To actually
+  // receive files you must wire this to a real endpoint — e.g. a
+  // Netlify Function, a storage bucket with a signed upload URL, or
+  // an email/webhook service. See README.md, "Wiring up voice uploads".
+  const submitBtn = document.getElementById('submitBtn');
+  const fileInput = document.getElementById('uFile');
+  const uploadSuccess = document.getElementById('uploadSuccess');
+
+  submitBtn.addEventListener('click', () => {
+    if (!fileInput.files.length) {
+      fileInput.focus();
+      return;
+    }
+    // Placeholder for real upload logic (see README).
+    uploadSuccess.classList.add('show');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitted';
+  });
+})();
+</script>
+
+</body>
+</html>
