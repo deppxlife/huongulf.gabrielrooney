@@ -1,4 +1,4 @@
-# Gabriel S. Popat Rooney — Huon Gulf Campaign Site
+# Gabriel S. Popat Rooney — Huon Gulf Awareness Site
 
 ## What's in this folder
 - `index.html` — the main campaign site (hero, about, platform, gallery, feedback/reviews)
